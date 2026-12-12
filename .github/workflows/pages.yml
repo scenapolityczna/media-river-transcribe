@@ -1,0 +1,69 @@
+name: Deploy Media River Transcribe
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble site and vendor runtime
+        run: |
+          set -eux
+          mkdir -p site/vendor
+          cp index.html capture.js whisper.js site/
+          npm pack @huggingface/transformers@3.8.1 --ignore-scripts
+          tar -xzf huggingface-transformers-3.8.1.tgz
+          cp package/dist/* site/vendor/
+          test -s site/vendor/transformers.min.js
+          test -s site/vendor/ort-wasm-simd-threaded.jsep.wasm
+          node --check capture.js
+          node --check whisper.js
+          python -c "from pathlib import Path; s=Path('index.html').read_text(); Path('/tmp/main.mjs').write_text(s.split('<script type=\"module\">')[1].split('</script>')[0])"
+          node --check /tmp/main.mjs
+      - name: Download multilingual Whisper models
+        run: |
+          python - <<'PY'
+          import json, pathlib, urllib.request, subprocess
+          revisions = {'base':'fe2c6a2f96fa5e8e931a3fdd87914c3e2a7945ae','small':'c20545d1445be5640751d7a357108ed6b8987ad6'}
+          for name, revision in revisions.items():
+              model = 'Xenova/whisper-' + name
+              base = pathlib.Path('site/models') / model
+              api = 'https://huggingface.co/api/models/' + model + '/revision/' + revision
+              with urllib.request.urlopen(api, timeout=60) as response:
+                  files = [x['rfilename'] for x in json.load(response)['siblings']]
+              required = ['config.json','preprocessor_config.json','tokenizer.json','tokenizer_config.json','onnx/encoder_model_quantized.onnx','onnx/decoder_model_merged_quantized.onnx']
+              assert all(x in files for x in required), (model,files)
+              selected = [x for x in files if ('/' not in x and x.endswith(('.json','.txt','.md'))) or x in required]
+              for f in selected:
+                  target = base / f
+                  target.parent.mkdir(parents=True,exist_ok=True)
+                  subprocess.run(['curl','-fL','--retry','4','--retry-all-errors','--connect-timeout','30','--max-time','600','https://huggingface.co/'+model+'/resolve/'+revision+'/'+f,'-o',str(target)],check=True)
+                  assert target.stat().st_size>0, str(target)
+          PY
+          du -sh site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
