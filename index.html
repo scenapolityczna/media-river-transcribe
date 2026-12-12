@@ -1,48 +1,342 @@
 <!doctype html>
-<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Media River Transcribe</title>
+<html lang="pl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c30">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>Media River — Transcribe</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#17233a;font:16px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:28px 20px}header{display:flex;align-items:center;gap:14px;margin-bottom:24px}.logo{background:#2159d3;color:white;padding:11px 15px;border-radius:12px;font-size:23px;font-weight:800}h1{font-size:23px;margin:0}header p,p{margin:4px 0;color:#526078}.card{background:white;border:1px solid #dfe4ec;border-radius:14px;padding:20px;margin:14px 0}.controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap}label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:650}button,select{font:inherit;border:1px solid #cbd4e4;border-radius:8px;padding:10px 14px;background:white;color:#19253b}button{cursor:pointer;font-weight:650}button.primary{background:#2159d3;color:white;border-color:#2159d3}button:disabled,select:disabled{opacity:.5;cursor:default}#status{margin-top:15px;white-space:pre-wrap;font-size:14px}#status.error{color:#b42318}meter{width:100%;height:12px}textarea{width:100%;min-height:360px;resize:vertical;border:0;outline:none;font:17px/1.75 system-ui;color:#17233a;padding:8px 0;background:white}textarea:focus{outline:2px solid #a9c5ff;outline-offset:3px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}.toolbar h2{margin:0;font-size:18px}small{color:#526078}footer{font-size:13px;color:#526078}input[type=checkbox]{accent-color:#2159d3} .check{display:flex;flex-direction:row;align-items:center} @media(max-width:600px){main{padding:16px 10px}.card{padding:14px}textarea{min-height:280px}}
-</style></head><body><main>
-<header><div class="logo">MR</div><div><h1>Media River Transcribe</h1><p>Transkrypcja reporterska · lokalnie w Chrome</p></div></header>
-<section class="card"><div class="controls"><label>Dokładność<select id="model"><option value="base">Szybka — Whisper Base</option><option value="small">Dokładniejsza — Whisper Small</option></select></label><label>Przetwarzanie<select id="device"><option value="auto">Automatyczne (GPU / CPU)</option><option value="wasm">CPU</option></select></label><button class="primary" id="start">Rozpocznij z karty</button><button id="stop" disabled>Zakończ</button><button id="pause" disabled>Pauza</button></div>
-<p style="font-size:14px;margin-top:12px">Wybierz kartę Chrome z nagraniem i zaznacz udostępnianie dźwięku. Przy pierwszym użyciu model pobierze się automatycznie. Pozostaw tę stronę otwartą.</p>
-<div id="status" role="status" aria-live="polite">Gotowe do rozpoczęcia.</div><meter id="level" min="0" max="1" value="0" aria-label="Poziom dźwięku"></meter></section>
-<section class="card"><div class="toolbar"><h2>Transkrypcja</h2><div class="controls"><label class="check"><input type="checkbox" id="timestamps"> Czasy</label><button id="copy">Kopiuj</button><button id="save">TXT</button><button id="srt">SRT</button><button id="clear">Wyczyść</button></div></div><textarea id="out" placeholder="Tutaj pojawi się tekst. Możesz go poprawiać na bieżąco." aria-label="Tekst transkrypcji"></textarea><small id="count">0 słów</small></section>
-<footer>Dźwięk i tekst nie są wysyłane na serwer. Tekst pozostaje na tej karcie do chwili zamknięcia; pobierz plik przed wyjściem. Korzystaj tylko z materiałów, które masz prawo przetwarzać.</footer></main>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#17233a;background:#f4f6fa;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.48;cursor:not-allowed}.app{max-width:1100px;margin:0 auto;padding:32px 24px 48px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px;gap:15px}.brand{display:flex;align-items:center;gap:12px}.mark{background:#14243c;color:white;border-radius:11px;width:42px;height:42px;display:grid;place-items:center;font-size:23px;font-weight:800}.brand strong{font-size:18px;letter-spacing:-.5px}.brand small{display:block;font-size:11px;letter-spacing:2px;font-weight:750;color:#d51c44;margin-top:1px}.pill{font-size:12px;border:1px solid #dce3eb;border-radius:30px;padding:7px 11px;color:#58677d;background:white}.panel{background:#fff;border:1px solid #e3e8f0;border-radius:16px;box-shadow:0 9px 30px #16264108}.controls{padding:20px 24px;display:flex;gap:18px;align-items:end;justify-content:space-between;flex-wrap:wrap}.field label{display:block;color:#758196;font-size:12px;font-weight:700;margin-bottom:8px}.field select{border:1px solid #dce2eb;border-radius:9px;background:#fff;padding:11px 36px 11px 12px;min-width:160px;color:#1c2940}.buttons{display:flex;gap:9px;flex-wrap:wrap}.btn{border-radius:9px;border:1px solid #dce3ec;background:white;padding:11px 16px;font-size:13px;font-weight:700;color:#24324b}.primary{background:#d41d43;border-color:#d41d43;color:white}.primary:hover:not(:disabled){background:#b91637}.btn:hover:not(:disabled){filter:brightness(.97)}.status{border-top:1px solid #edf0f5;display:flex;gap:12px;align-items:center;padding:13px 24px;color:#63738b;font-size:12px;flex-wrap:wrap}.dot{width:8px;height:8px;background:#96a2b5;border-radius:50%;flex:none}.dot.live{background:#d41d43;box-shadow:0 0 0 4px #d41d431a;animation:pulse 1.6s infinite}.dot.ready{background:#1b9b6b}@keyframes pulse{50%{box-shadow:0 0 0 8px #d41d4300}}.timer{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:750}.editor{margin-top:20px;overflow:hidden}.editorhead{display:flex;align-items:center;justify-content:space-between;padding:19px 24px;border-bottom:1px solid #edf0f5;gap:12px;flex-wrap:wrap}.editorhead h1{margin:0;font-size:16px;letter-spacing:-.3px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{border:1px solid #e1e6ee;background:white;border-radius:8px;padding:8px 11px;color:#47566c;font-size:12px;font-weight:700}.actions button:hover{background:#f4f6f9}textarea{display:block;width:100%;min-height:440px;padding:25px;border:0;resize:vertical;outline:none;font:15px/1.85 inherit;color:#1e2d45;background:#fff}textarea::placeholder{color:#a0abba}.foot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #edf0f5;padding:13px 24px;color:#8b96a8;font-size:11px;flex-wrap:wrap}.notice{font-size:12px;color:#7a879b;margin-top:16px;line-height:1.6}.error{color:#ba2444!important}.hidden{display:none!important}@media(max-width:600px){.app{padding:18px 12px}.top{margin-bottom:20px}.controls{padding:17px}.buttons{width:100%}.buttons button{flex:1}.editorhead{padding:16px}.status{padding:12px 17px}textarea{padding:18px;min-height:380px}}
+.meter{width:66px;height:6px;border-radius:12px;background:#e8edf4;overflow:hidden;display:inline-flex;align-items:stretch;vertical-align:middle}.meter span{display:block;height:100%;background:#22a57a;width:0;transition:width .16s}.status{min-height:52px}.status .metertext{font-size:11px;color:#8593a7;white-space:nowrap} .actions button{white-space:nowrap}.fieldrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.fieldrow .field select{min-width:155px}.notice{max-width:780px}.actions button:first-child{background:#f6f8fa}.actions button:first-child:hover{background:#edf2f8}</style>
+</head><body>
+<main class="app">
+<header class="top"><div class="brand"><div class="mark">M</div><div><strong>Media River</strong><small>TRANSCRIBE</small></div></div><span class="pill">Lokalnie · bez zapisywania</span></header>
+<section class="panel">
+ <div class="controls">
+  <div class="fieldrow">
+   <div class="field"><label for="lang">JĘZYK</label><select id="lang"><option value="polish">Polski</option><option value="english">English</option><option value="auto">Automatyczny</option></select></div>
+   <div class="field"><label for="quality">DOKŁADNOŚĆ</label><select id="quality"><option value="small">Dokładniejszy</option><option value="base">Szybszy</option></select></div>
+  </div>
+  <div class="buttons"><button id="start" class="btn primary" disabled>● Rozpocznij transkrypcję</button><button id="stop" class="btn" disabled>■ Zatrzymaj</button></div>
+ </div>
+ <div class="status"><span id="dot" class="dot"></span><span id="status" role="status" aria-live="polite">Przygotowywanie modelu…</span><span class="meter"><span id="level"></span></span><span class="metertext">Dźwięk</span></div>
+</section>
+<section class="panel editor">
+ <div class="editorhead"><h1>Transkrypcja</h1><div class="actions"><button id="copy">Kopiuj tekst</button><button id="clear">Wyczyść</button></div></div>
+ <textarea id="transcript" autocomplete="off" spellcheck="false" aria-label="Tekst transkrypcji" placeholder="Rozpoznany tekst pojawi się tutaj — bez znaczników czasu. Możesz go edytować i skopiować."></textarea>
+ <div class="foot"><span id="words">0 słów</span><span>Transkrypcja znika po odświeżeniu strony</span></div>
+</section>
+<div class="notice">Udostępnij <b>kartę z Avidem lub YouTube wraz z jej dźwiękiem</b>. Model jest pobierany jednorazowo do cache przeglądarki. Tryb „Dokładniejszy” zużywa więcej pamięci i może działać wolniej. Dźwięk i tekst pozostają wyłącznie w pamięci bieżącej sesji — nie powstają pliki nagrań ani historia transkrypcji.</div>
+</main>
 <script type="module">
-const $=id=>document.getElementById(id);
-let stream,ctx,source,node,worker,active=false,paused=false,starting=false,draining=false,inflight=false,ready=false,queue=[],parts=[],n=0,total=0,segments=[],offset=0,session=0,lastText='';
-const CHUNK=16000*15, MIN=16000*0.7;
-const say=(t,error=false)=>{$('status').textContent=t;$('status').classList.toggle('error',error)};
-function buttons(){const busy=starting||active||draining;$('start').disabled=busy;$('stop').disabled=!active&&!starting;$('pause').disabled=!active;$('model').disabled=busy;$('device').disabled=busy;$('pause').textContent=paused?'Wznów':'Pauza';$('clear').disabled=busy;}
-function count(){$('count').textContent=($('out').value.trim().match(/\S+/g)||[]).length+' słów'}
-$('out').addEventListener('input',count);
-function clock(s,ms=false){let v=Math.max(0,Math.round(s*1000));let h=Math.floor(v/3600000),m=Math.floor(v/60000)%60,sec=Math.floor(v/1000)%60;return [h,m,sec].map(x=>String(x).padStart(2,'0')).join(':')+(ms?','+String(v%1000).padStart(3,'0'):'')}
-function append(text,t0,t1){text=text.trim();if(!text)return;segments.push({text,t0,t1});const prefix=$('timestamps').checked?'['+clock(t0)+'] ':'';const o=$('out');o.value+=(o.value?'\n\n':'')+prefix+text;lastText=o.value;count();o.scrollTop=o.scrollHeight}
-function enqueue(){if(n<MIN){parts=[];n=0;return}const audio=new Float32Array(n);let p=0;for(const a of parts){audio.set(a,p);p+=a.length}const from=total/16000;total+=n;parts=[];n=0;let power=0;for(const x of audio)power+=x*x;if(Math.sqrt(power/audio.length)<0.0015)return;queue.push({audio,from:offset+from,to:offset+total/16000});pump()}
-function pump(){if(!ready||inflight||!worker)return;if(!queue.length){if(draining){draining=false;say('Zakończono transkrypcję.');buttons()}else if(active&&!paused)say('Nasłuchiwanie dźwięku…');return}const q=queue.shift();inflight=true;say('Rozpoznawanie mowy · oczekujące fragmenty: '+queue.length);worker.postMessage({type:'audio',...q},[q.audio.buffer])}
-function cleanup(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;try{node?.disconnect();source?.disconnect()}catch{}if(ctx){ctx.close().catch(()=>{});ctx=null}node=null;source=null;$('level').value=0}
-function fail(t){session++;active=false;starting=false;draining=false;paused=false;cleanup();worker?.terminate();worker=null;ready=false;inflight=false;queue=[];parts=[];n=0;say(t,true);buttons()}
-function stop(){if(starting){fail('Anulowano uruchamianie.');return}if(!active)return;active=false;paused=false;cleanup();draining=true;enqueue();buttons();pump();if(!ready)say('Kończenie po załadowaniu modelu…')}
-$('start').onclick=async()=>{if(starting||active||draining)return;starting=true;buttons();let token=++session;try{
-if(!navigator.mediaDevices?.getDisplayMedia)throw Error('Przeglądarka nie pozwala na udostępnianie karty. Użyj Chrome przez HTTPS.');
-const captured=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,selfBrowserSurface:'exclude',surfaceSwitching:'include',systemAudio:'exclude'});
-if(token!==session){captured.getTracks().forEach(t=>t.stop());return}stream=captured;if(!stream.getAudioTracks().length)throw Error('Brak dźwięku. Wybierz kartę Chrome i zaznacz udostępnianie dźwięku.');
-stream.getTracks().forEach(t=>t.addEventListener('ended',()=>{if(token===session)stop()}));
-ctx=new AudioContext({sampleRate:16000});await ctx.resume();if(token!==session)return;await ctx.audioWorklet.addModule('./capture.js');if(token!==session)return;
-if(ctx.sampleRate!==16000)throw Error('Nie można uruchomić próbkowania 16 kHz.');
-source=ctx.createMediaStreamSource(stream);node=new AudioWorkletNode(ctx,'capture-pcm');source.connect(node);node.connect(ctx.destination);
-queue=[];parts=[];n=0;total=0;offset=segments.at(-1)?.t1||0;inflight=false;ready=false;paused=false;
-worker?.terminate();worker=new Worker('./whisper.js',{type:'module'});
-worker.onmessage=e=>{if(token!==session)return;const d=e.data;if(d.type==='progress'){say(d.message)}else if(d.type==='ready'){ready=true;pump()}else if(d.type==='result'){inflight=false;append(d.text,d.from,d.to);pump()}else if(d.type==='error'){fail(d.message)}};
-worker.onerror=e=>{if(token===session)fail('Błąd silnika: '+(e.message||'nie można załadować biblioteki'))};
-node.port.onmessage=e=>{if(!active||paused||token!==session)return;const a=e.data;let peak=0;for(let i=0;i<a.length;i++)peak=Math.max(peak,Math.abs(a[i]));$('level').value=Math.min(1,peak*4);parts.push(a);n+=a.length;if(n>=CHUNK)enqueue();if(queue.length>240)fail('Komputer nie nadąża z przetwarzaniem. Wybierz szybszy model. Zapisany tekst pozostał.')};
-active=true;starting=false;buttons();say('Ładowanie modelu Whisper…');worker.postMessage({type:'load',model:$('model').value,device:$('device').value});
-}catch(e){if(token===session)fail(e.name==='NotAllowedError'?'Udostępnianie anulowane lub zablokowane przez przeglądarkę.':e.message)}};
-$('stop').onclick=stop;$('pause').onclick=()=>{if(!active)return;paused=!paused;if(paused){enqueue();say('Pauza — dźwięk nie jest zbierany.')}else{say('Wznowiono nasłuchiwanie.');pump()}buttons()};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);say('Skopiowano tekst.')}catch{ $('out').select();say('Zaznaczono tekst. Naciśnij Ctrl+C.')}};
-function download(content,ext){const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='transkrypcja-'+new Date().toISOString().slice(0,10)+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-$('save').onclick=()=>download($('out').value,'txt');$('srt').onclick=()=>{if($('out').value!==lastText&&!confirm('SRT zawiera oryginalne fragmenty rozpoznawania, bez ręcznych poprawek. Kontynuować?'))return;download(segments.map((x,i)=>(i+1)+'\n'+clock(x.t0,true)+' --> '+clock(x.t1,true)+'\n'+x.text).join('\n\n'),'srt')};
-$('clear').onclick=()=>{if(confirm('Usunąć całą transkrypcję?')){$('out').value='';lastText='';segments=[];count()}};
-window.addEventListener('beforeunload',e=>{if(active||draining||$('out').value){e.preventDefault();e.returnValue=''}});buttons();
-</script></body></html>
+const $ = id => document.getElementById(id);
+const status = $('status'), dot = $('dot'), start = $('start'), stop = $('stop'), area = $('transcript');
+const MODEL_CHUNK_SECONDS = 20; // 20 new seconds per inference
+const OVERLAP_SECONDS = 3; // keep a brief context from previous window
+const OUTPUT_RATE = 16000;
+const MIN_TAIL_SECONDS = 2;
+const rmsSilenceLimit = 0.0015;
+let stream = null, context = null, source = null, processor = null, mute = null;
+let worker = null, modelReady = false, running = false, finishing = false;
+let session = 0;
+let rawPieces = [], rawCount = 0, nativeRate = 48000, receivedFrames = 0, overlapNative = new Float32Array(0);
+let audioPulse = 0, lowAudioSince = 0;
+let rejectedSegments = 0, pending = 0;
+
+function setStatus(message, kind = '') {
+  status.textContent = message;
+  status.classList.toggle('error', kind === 'error');
+  dot.className = 'dot ' + (kind === 'live' ? 'live' : kind === 'ready' ? 'ready' : '');
+}
+function updateWords() { $('words').textContent = area.value.trim().split(/\s+/).filter(Boolean).length + ' słów'; }
+// Keep output strictly as ordinary prose: timestamps remain internal only.
+// Adjacent windows have an intentional 3-second overlap. Remove exact duplicate
+// words at boundaries without inventing replacements for uncertain quotations.
+function normWord(w) {
+  return w.toLocaleLowerCase('pl-PL').replace(/[^\p{L}\p{N}]/gu, '');
+}
+function withoutOverlap(previous, incoming) {
+  const a = previous.trim().split(/\s+/).filter(Boolean);
+  const b = incoming.trim().split(/\s+/).filter(Boolean);
+  if (!a.length || !b.length) return incoming;
+  const max = Math.min(a.length, b.length, 24);
+  for (let n = max; n >= 2; --n) {
+    if (a.slice(-n).every((word, i) => normWord(word) === normWord(b[i]))) {
+      return b.slice(n).join(' ');
+    }
+  }
+  // Guard against a full repeated segment where one punctuation mark changed.
+  if (a.length >= b.length && b.length >= 4 &&
+      a.slice(-b.length).every((word, i) => normWord(word) === normWord(b[i]))) return '';
+  return incoming;
+}
+function appendText(str) {
+  const raw = String(str || '').replace(/\s+/g, ' ').trim();
+  if (!raw) return;
+  const text = withoutOverlap(area.value, raw).trim();
+  if (!text) return;
+  area.value += (area.value.trim() ? ' ' : '') + text;
+  area.scrollTop = area.scrollHeight;
+  updateWords();
+}
+area.addEventListener('input', updateWords);
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(area.value);
+    $('copy').textContent = 'Skopiowano';
+    setTimeout(() => $('copy').textContent = 'Kopiuj', 1400);
+  } catch (_) { area.select(); setStatus('Naciśnij Ctrl+C, aby skopiować tekst.', 'error'); }
+});
+$('clear').addEventListener('click', () => {
+  if (area.value && !confirm('Wyczyścić transkrypcję?')) return;
+  area.value = ''; updateWords();
+});
+
+const workerCode = "import {pipeline, env} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';\n\n// Cache only public model files. Audio and transcript exist in RAM for this page session.\nenv.allowLocalModels = false;\nenv.useBrowserCache = true;\nenv.useFSCache = false;\nenv.useCustomCache = false;\n\nconst MODELS = { small:'onnx-community/whisper-small', base:'onnx-community/whisper-base' };\nlet selectedModel = 'small';\nlet recognizer = null;\nlet loadingPromise = null;\nlet activeSession = 0;\nlet queue = [];\nlet processing = false;\nlet flushRequested = false;\nlet progressMB = -1;\nconst downloadFiles = new Map();\n\nfunction loadingProgress(p) {\n  if (!p?.file) return;\n  const key = String(p.file);\n  const state = downloadFiles.get(key) || {loaded:0,total:0};\n  if (p.status === 'progress') {\n    state.loaded = Math.max(state.loaded, +p.loaded || 0);\n    state.total = Math.max(state.total, +p.total || 0);\n  }\n  if (p.status === 'done') {\n    state.loaded = Math.max(state.loaded, state.total, +p.loaded || 0, +p.total || 0);\n  }\n  downloadFiles.set(key, state);\n  const totalMB = Math.floor([...downloadFiles.values()].reduce((a, v) => a + v.loaded, 0) / 1048576);\n  if (totalMB > progressMB) {\n    progressMB = totalMB;\n    postMessage({type:'progress', megabytes:totalMB});\n  }\n}\n\nasync function getRecognizer() {\n  if (recognizer) return recognizer;\n  if (loadingPromise) return loadingPromise;\n  loadingPromise = (async () => {\n    postMessage({type:'loading'});\n    const r = await pipeline('automatic-speech-recognition', MODELS[selectedModel], {\n      device:'wasm', dtype:'q8', progress_callback:loadingProgress\n    });\n    recognizer = r;\n    postMessage({type:'ready'});\n    return r;\n  })();\n  try { return await loadingPromise; }\n  catch (error) {\n    loadingPromise = null;\n    postMessage({type:'error', phase:'model', message:error?.message || String(error)});\n    throw error;\n  }\n}\n\nfunction normalizeWords(str) {\n  return String(str || '').toLocaleLowerCase('pl-PL')\n    .replace(/[^\\p{L}\\p{N}\\s]/gu, ' ').trim().split(/\\s+/).filter(Boolean);\n}\n\n// Reject looping hallucinations rather than putting invented words into a journalist's transcript.\nfunction repetitive(text, seconds) {\n  const words = normalizeWords(text);\n  if (!words.length) return false;\n  if (words.length > (seconds * 6 + 12)) return true;\n  if (words.length < 18) return false;\n  for (const n of [3, 4, 5]) {\n    const counts = new Map();\n    for (let i = 0; i <= words.length - n; ++i) {\n      const key = words.slice(i, i + n).join(' ');\n      counts.set(key, (counts.get(key) || 0) + 1);\n    }\n    const max = Math.max(0, ...counts.values());\n    if (max >= 5 && max * n > words.length * 0.43) return true;\n  }\n  return false;\n}\n\nasync function processQueue() {\n  if (processing) return;\n  processing = true;\n  try {\n    const model = await getRecognizer();\n    while (queue.length) {\n      const job = queue.shift();\n      if (job.session !== activeSession) continue;\n      postMessage({type:'working', remaining:queue.length+1});\n      try {\n        const options = {\n          task:'transcribe',\n          max_new_tokens:Math.min(220, Math.max(64, Math.ceil(job.seconds * 10))),\n          no_repeat_ngram_size:5,\n          repetition_penalty:1.10,\n          do_sample:false,\n          return_timestamps:false\n        };\n        if (job.language !== 'auto') options.language = job.language;\n        const out = await model(job.audio, options);\n        const text = String(out?.text || '').trim();\n        if (job.session !== activeSession) continue;\n        if (repetitive(text, job.seconds)) {\n          postMessage({type:'rejected', session:job.session, begin:job.begin, reason:'Wykryto zapętloną lub niewiarygodną wypowiedź'});\n        } else {\n          postMessage({type:'result', session:job.session, text, begin:job.begin});\n        }\n      } catch (error) {\n        postMessage({type:'error', phase:'transcribe', message:error?.message || String(error)});\n      }\n    }\n  } catch (_) { /* model failure is reported above */ }\n  finally {\n    processing = false;\n    postMessage({type:'idle'});\n    flushRequested = false;\n  }\n}\n\nonmessage = ({data:d}) => {\n  if (d.type === 'init') { selectedModel = d.model === 'base' ? 'base' : 'small'; getRecognizer().catch(() => {}); return; }\n  if (d.type === 'reset') {\n    activeSession = d.session;\n    queue.length = 0;\n    flushRequested = false;\n    return;\n  }\n  if (d.type === 'audio' && d.session === activeSession) {\n    if (queue.length >= 12) {\n      postMessage({type:'overload', session:d.session});\n      return;\n    }\n    queue.push(d);\n    postMessage({type:'queue', remaining:queue.length+(processing ? 1 : 0)});\n    void processQueue();\n    return;\n  }\n  if (d.type === 'flush' && d.session === activeSession) {\n    flushRequested = true;\n    if (!processing && queue.length === 0) {\n      flushRequested = false;\n      postMessage({type:'idle'});\n    }\n  }\n};\n";
+function setupWorker() {
+  if (worker) return;
+  const u = URL.createObjectURL(new Blob([workerCode], {type:'text/javascript'}));
+  worker = new Worker(u, {type:'module'});
+  URL.revokeObjectURL(u);
+  worker.onmessage = ({data:d}) => {
+    if (d.type === 'loading') { if (!running) setStatus('Uruchamianie modelu ' + ($('quality').value === 'small' ? 'Whisper Small' : 'Whisper Base') + '…'); }
+    else if (d.type === 'progress') { if (!running) setStatus(`Przygotowywanie modelu · ${d.megabytes} MB`); }
+    else if (d.type === 'ready') {
+      modelReady = true; start.disabled = false; $('quality').disabled = false;
+      if (!running) setStatus('Model gotowy — wybierz kartę z filmem', 'ready');
+    }
+    else if (d.type === 'working') {
+      pending = d.remaining;
+      setStatus(finishing ? `Kończenie transkrypcji (${pending} fragmentów)…` : 'Rozpoznawanie wypowiedzi…', running ? 'live' : '');
+    }
+    else if (d.type === 'queue') { pending = d.remaining; }
+    else if (d.type === 'result' && d.session === session) {
+      appendText(d.text);
+      if (running) setStatus('Transkrypcja aktywna', 'live');
+    }
+    else if (d.type === 'rejected' && d.session === session) {
+      ++rejectedSegments;
+      appendText('[Nierozpoznany fragment — sprawdź nagranie]');
+      setStatus('Pominięto błędnie rozpoznany fragment', 'error');
+    }
+    else if (d.type === 'overload' && d.session === session) {
+      setStatus('Komputer nie nadąża z rozpoznawaniem — zatrzymuję przechwytywanie.', 'error');
+      void finish();
+    }
+    else if (d.type === 'idle') {
+      pending = 0;
+      if (finishing) {
+        finishing = false; start.disabled = !modelReady; $('quality').disabled = false;
+        setStatus(rejectedSegments ? 'Zakończono — sprawdź oznaczone fragmenty' : 'Zakończono — tekst gotowy', 'ready');
+      } else if (!running && modelReady) {
+        setStatus('Model gotowy — wybierz kartę z filmem', 'ready');
+      }
+    }
+    else if (d.type === 'error') {
+      setStatus((d.phase === 'model' ? 'Błąd ładowania modelu: ' : 'Błąd transkrypcji: ') + d.message, 'error');
+      if (d.phase === 'model') start.disabled = true;
+    }
+  };
+  worker.onerror = e => { start.disabled = true; setStatus('Błąd silnika: '+e.message, 'error'); };
+}
+start.disabled = true;
+if (!window.isSecureContext || !navigator.mediaDevices?.getDisplayMedia) {
+  setStatus('Wymagane HTTPS oraz Chrome lub Edge.', 'error');
+} else {
+  setupWorker(); worker.postMessage({type:'init', model:$('quality').value});
+}
+
+$('quality').addEventListener('change', () => {
+  if (running || finishing) return;
+  // A mode change replaces only the ML worker; existing text stays untouched.
+  modelReady = false;
+  start.disabled = true;
+  worker?.terminate(); worker = null;
+  setStatus('Przygotowywanie nowego modelu…');
+  if (window.isSecureContext && navigator.mediaDevices?.getDisplayMedia) {
+    setupWorker();
+    worker.postMessage({type:'init', model:$('quality').value});
+  }
+});
+
+// Buffer native-rate audio first, then resample whole 20-second windows.
+// This preserves sample continuity and duration across AudioWorklet blocks.
+function takeNative(count) {
+  const result = new Float32Array(count);
+  let written = 0;
+  while (written < count) {
+    const piece = rawPieces[0];
+    const n = Math.min(piece.length, count - written);
+    result.set(piece.subarray(0,n), written);
+    written += n;
+    rawCount -= n;
+    if (n === piece.length) rawPieces.shift();
+    else rawPieces[0] = piece.subarray(n);
+  }
+  return result;
+}
+function to16k(samples, originalRate) {
+  if (originalRate === OUTPUT_RATE) return samples;
+  const outputSize = Math.round(samples.length * OUTPUT_RATE / originalRate);
+  const result = new Float32Array(outputSize);
+  const ratio = originalRate / OUTPUT_RATE;
+  for (let i=0; i<outputSize; i++) {
+    const x = i*ratio, a = Math.floor(x), b = Math.min(a+1, samples.length-1);
+    result[i] = samples[a] + (samples[b]-samples[a])*(x-a);
+  }
+  return result;
+}
+function isVoicePresent(samples, sampleRate) {
+  let sum = 0, active = 0, windows = 0;
+  const windowSize = Math.max(128, Math.round(sampleRate * 0.025));
+  for (let i=0; i<samples.length; i+=windowSize) {
+    let e=0; const n=Math.min(windowSize, samples.length-i);
+    for(let j=0;j<n;j++){const s=samples[i+j];e+=s*s;sum+=s*s;}
+    if (Math.sqrt(e/n) > 0.003) active++;
+    windows++;
+  }
+  return {present:Math.sqrt(sum/samples.length) > rmsSilenceLimit && active/windows > 0.08};
+}
+function submitNative(samples, begin) {
+  const newDuration = samples.length / nativeRate;
+  if (newDuration < MIN_TAIL_SECONDS) return;
+  const prefix = overlapNative;
+  const full = new Float32Array(prefix.length + samples.length);
+  full.set(prefix); full.set(samples, prefix.length);
+  const overlapCount = Math.min(samples.length, Math.round(OVERLAP_SECONDS * nativeRate));
+  overlapNative = samples.slice(samples.length - overlapCount);
+  if (!isVoicePresent(full, nativeRate).present) return;
+  const audio = to16k(full, nativeRate);
+  const beginWithContext = Math.max(0, begin - prefix.length / nativeRate);
+  worker.postMessage({type:'audio', session, audio, seconds:full.length / nativeRate,
+    begin:beginWithContext, language:$('lang').value,
+    quality:$('quality').value}, [audio.buffer]);
+}
+function audioReceived(samples) {
+  if (!running) return;
+  const block = samples instanceof Float32Array ? samples : new Float32Array(samples);
+  rawPieces.push(block);
+  rawCount += block.length;
+  const size=Math.round(MODEL_CHUNK_SECONDS*nativeRate);
+  while (rawCount >= size) {
+    const begin=receivedFrames/nativeRate;
+    submitNative(takeNative(size),begin);
+    receivedFrames += size;
+  }
+  const now=performance.now();
+  if (now-audioPulse > 170) {
+    let s=0; for(let i=0;i<block.length;i+=4) s+=block[i]*block[i];
+    const rms=Math.sqrt(s/Math.ceil(block.length/4));
+    const pct=Math.max(0, Math.min(100, Math.log10(1+ rsmSafe(rms)*170)*52));
+    $('level').style.width = pct + '%';
+    audioPulse=now;
+    if (rms < 0.0013) {
+      if (!lowAudioSince) lowAudioSince=now;
+      if (now-lowAudioSince > 3500 && pending===0) setStatus('Brak słyszalnego dźwięku z udostępnionej karty', 'error');
+    } else {
+      lowAudioSince=0;
+      if (status.textContent.startsWith('Brak słyszalnego')) setStatus('Dźwięk dociera — trwa nasłuchiwanie', 'live');
+    }
+  }
+}
+function rsmSafe(v) { return Number.isFinite(v) && v>0 ? v : 0; }
+const captureProcessorCode = `
+class Capture extends AudioWorkletProcessor {
+  constructor() { super(); this.buf = new Float32Array(4096); this.index = 0; }
+  process(inputs) {
+    const input=inputs[0];
+    if (!input || !input.length) return true;
+    const a=input[0], b=input[1] || a;
+    for (let i=0;i<a.length;i++) {
+      this.buf[this.index++] = (a[i] + b[i])*0.5;
+      if(this.index === this.buf.length) {
+        this.port.postMessage(this.buf,[this.buf.buffer]);
+        this.buf=new Float32Array(4096);this.index=0;
+      }
+    }
+    return true;
+  }
+}
+registerProcessor('media-river-audio',Capture);
+`;
+async function initializeAudioGraph() {
+  context = new AudioContext();
+  nativeRate=context.sampleRate;
+  await context.resume();
+  source=context.createMediaStreamSource(stream);
+  if (context.audioWorklet) {
+    try {
+      const url=URL.createObjectURL(new Blob([captureProcessorCode],{type:'text/javascript'}));
+      try { await context.audioWorklet.addModule(url); }
+      finally { URL.revokeObjectURL(url); }
+      processor=new AudioWorkletNode(context,'media-river-audio', {numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[1]});
+      processor.port.onmessage=e => audioReceived(e.data);
+    } catch (e) { console.warn('AudioWorklet not available, using fallback',e); }
+  }
+  if (!processor) {
+    processor=context.createScriptProcessor(4096,2,1);
+    processor.onaudioprocess=e => {
+      const a=e.inputBuffer.getChannelData(0);
+      const b=e.inputBuffer.numberOfChannels>1 ? e.inputBuffer.getChannelData(1) : a;
+      const mixed=new Float32Array(a.length);
+      for(let i=0;i<a.length;i++)mixed[i]=(a[i]+b[i])*0.5;
+      audioReceived(mixed);
+    };
+  }
+  mute=context.createGain(); mute.gain.value=0;
+  source.connect(processor);processor.connect(mute);mute.connect(context.destination);
+}
+async function begin() {
+  if (!modelReady || running || finishing) return;
+  start.disabled = true; $('quality').disabled = true;
+  try {
+    // Browser sharing dialog must be called directly from a user click.
+    stream=await navigator.mediaDevices.getDisplayMedia({
+      video:true, audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false},
+      preferCurrentTab:false, surfaceSwitching:'include', systemAudio:'include'
+    });
+    if (!stream.getAudioTracks().length) throw new Error('Nie wybrano udostępniania dźwięku. Wybierz kartę z filmem i zaznacz udostępnianie dźwięku.');
+    rawPieces=[];rawCount=0;receivedFrames=0;overlapNative=new Float32Array(0);audioPulse=0;lowAudioSince=0;rejectedSegments=0;
+    session++;
+    worker.postMessage({type:'reset',session});
+    running=true;
+    await initializeAudioGraph();
+    stream.getVideoTracks()[0]?.addEventListener('ended', finish, {once:true});
+    stop.disabled=false;
+    setStatus('Słucham dźwięku z karty…', 'live');
+  } catch(e) {
+    running=false;
+    stream?.getTracks().forEach(t=>t.stop()); stream=null;
+    await context?.close().catch(()=>{}); context=null;
+    source=processor=mute=null;
+    start.disabled=!modelReady; $('quality').disabled=false;
+    setStatus(e.name==='NotAllowedError' ? 'Anulowano udostępnianie karty.' : (e.message || String(e)), 'error');
+  }
+}
+async function finish() {
+  if (!running) return;
+  running=false;finishing=true;stop.disabled=true;start.disabled=true;
+  if (rawCount >= Math.round(MIN_TAIL_SECONDS*nativeRate)) submitNative(takeNative(rawCount),receivedFrames/nativeRate);
+  rawPieces=[];rawCount=0;overlapNative=new Float32Array(0);
+  if (processor?.port) processor.port.onmessage=null;
+  if (processor && 'onaudioprocess' in processor) processor.onaudioprocess=null;
+  source?.disconnect();processor?.disconnect();mute?.disconnect();
+  source=processor=mute=null;
+  stream?.getTracks().forEach(t=>t.stop());stream=null;
+  await context?.close().catch(()=>{});context=null;
+  $('level').style.width='0%';
+  setStatus('Kończenie transkrypcji…');
+  worker.postMessage({type:'flush',session});
+}
+start.addEventListener('click',begin);
+stop.addEventListener('click',finish);
+window.addEventListener('pagehide',()=>{
+  running=false;
+  stream?.getTracks().forEach(t=>t.stop());
+  worker?.terminate();worker=null;
+  rawPieces=[];rawCount=0;overlapNative=new Float32Array(0);area.value='';
+  context?.close().catch(()=>{});
+});
+window.addEventListener('pageshow',()=>{area.value='';updateWords();});
+
+</script>
+</body></html>

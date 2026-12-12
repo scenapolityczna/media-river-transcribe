@@ -1,3 +1,3 @@
-# Media River Transcribe
+# Media River Transcribe v5
 
-Statyczna aplikacja reporterska. Dźwięk przetwarzany lokalnie. Modele i biblioteka dostarczane przez GitHub Pages.
+Przywrócona oryginalna aplikacja z 9 listopada 2026. Transkrypcja lokalnie w przeglądarce, bez zapisywania nagrań. Biblioteka Transformers.js i modele Whisper pobierane przez przeglądarkę tak jak w oryginalnej wersji.
